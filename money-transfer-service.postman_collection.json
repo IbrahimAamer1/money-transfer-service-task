@@ -1,0 +1,267 @@
+{
+  "info": {
+    "name": "Money Transfer Service",
+    "description": "API collection for the Money Transfer Service built with Laravel.\n\nBase URL: http://localhost/money-transfer-service/public",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost/money-transfer-service/public",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Users",
+      "item": [
+        {
+          "name": "Create User",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{base_url}}/api/users",
+              "host": ["{{base_url}}"],
+              "path": ["api", "users"]
+            },
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Alice Johnson\",\n  \"email\": \"alice@example.com\",\n  \"password\": \"secret123\"\n}",
+              "options": { "raw": { "language": "json" } }
+            }
+          },
+          "response": [
+            {
+              "name": "201 Created",
+              "status": "Created",
+              "code": 201,
+              "body": "{\n  \"data\": {\n    \"id\": 1,\n    \"name\": \"Alice Johnson\",\n    \"email\": \"alice@example.com\",\n    \"accounts\": [],\n    \"created_at\": \"2024-01-01T00:00:00.000000Z\"\n  }\n}"
+            },
+            {
+              "name": "422 Validation Error",
+              "status": "Unprocessable Entity",
+              "code": 422,
+              "body": "{\n  \"message\": \"The email has already been taken.\",\n  \"errors\": {\n    \"email\": [\"The email has already been taken.\"]\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Get User (with accounts)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/users/1",
+              "host": ["{{base_url}}"],
+              "path": ["api", "users", "1"]
+            },
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ]
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"data\": {\n    \"id\": 1,\n    \"name\": \"Alice Johnson\",\n    \"email\": \"alice@example.com\",\n    \"accounts\": [\n      {\n        \"id\": 1,\n        \"account_number\": \"ACC-00000001\",\n        \"currency\": \"USD\",\n        \"balance\": \"1000.00\",\n        \"is_active\": true,\n        \"created_at\": \"2024-01-01T00:00:00.000000Z\"\n      }\n    ],\n    \"created_at\": \"2024-01-01T00:00:00.000000Z\"\n  }\n}"
+            },
+            {
+              "name": "404 Not Found",
+              "status": "Not Found",
+              "code": 404,
+              "body": "{\n  \"message\": \"User not found.\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Accounts",
+      "item": [
+        {
+          "name": "Create Account",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{base_url}}/api/accounts",
+              "host": ["{{base_url}}"],
+              "path": ["api", "accounts"]
+            },
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"user_id\": 1,\n  \"currency\": \"USD\",\n  \"balance\": 1000.00\n}",
+              "options": { "raw": { "language": "json" } }
+            }
+          },
+          "response": [
+            {
+              "name": "201 Created",
+              "status": "Created",
+              "code": 201,
+              "body": "{\n  \"data\": {\n    \"id\": 1,\n    \"account_number\": \"ACC-00000001\",\n    \"currency\": \"USD\",\n    \"balance\": \"1000.00\",\n    \"is_active\": true,\n    \"created_at\": \"2024-01-01T00:00:00.000000Z\"\n  }\n}"
+            },
+            {
+              "name": "422 Validation Error",
+              "status": "Unprocessable Entity",
+              "code": 422,
+              "body": "{\n  \"message\": \"The selected user id is invalid.\",\n  \"errors\": {\n    \"user_id\": [\"The selected user id is invalid.\"]\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Get Transaction History",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/accounts/1/transactions",
+              "host": ["{{base_url}}"],
+              "path": ["api", "accounts", "1", "transactions"]
+            },
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ]
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"data\": [\n    {\n      \"id\": 1,\n      \"type\": \"debit\",\n      \"amount\": \"250.00\",\n      \"balance_after\": \"750.00\",\n      \"transfer_reference\": \"550e8400-e29b-41d4-a716-446655440000\",\n      \"created_at\": \"2024-01-01T00:00:00.000000Z\"\n    }\n  ]\n}"
+            },
+            {
+              "name": "404 Not Found",
+              "status": "Not Found",
+              "code": 404,
+              "body": "{\n  \"message\": \"Account not found.\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Transfers",
+      "item": [
+        {
+          "name": "Transfer Money — Success",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{base_url}}/api/transfers",
+              "host": ["{{base_url}}"],
+              "path": ["api", "transfers"]
+            },
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"from_account_id\": 1,\n  \"to_account_id\": 2,\n  \"amount\": 250.00,\n  \"currency\": \"USD\",\n  \"idempotency_key\": \"txn-unique-key-001\"\n}",
+              "options": { "raw": { "language": "json" } }
+            }
+          },
+          "response": [
+            {
+              "name": "201 Created",
+              "status": "Created",
+              "code": 201,
+              "body": "{\n  \"data\": {\n    \"reference\": \"550e8400-e29b-41d4-a716-446655440000\",\n    \"amount\": \"250.00\",\n    \"currency\": \"USD\",\n    \"status\": \"completed\",\n    \"failure_reason\": null,\n    \"from_account\": {\n      \"id\": 1,\n      \"account_number\": \"ACC-00000001\",\n      \"currency\": \"USD\",\n      \"balance\": \"750.00\",\n      \"is_active\": true,\n      \"created_at\": \"2024-01-01T00:00:00.000000Z\"\n    },\n    \"to_account\": {\n      \"id\": 2,\n      \"account_number\": \"ACC-00000002\",\n      \"currency\": \"USD\",\n      \"balance\": \"1250.00\",\n      \"is_active\": true,\n      \"created_at\": \"2024-01-01T00:00:00.000000Z\"\n    },\n    \"transactions\": [\n      {\n        \"id\": 1,\n        \"type\": \"debit\",\n        \"amount\": \"250.00\",\n        \"balance_after\": \"750.00\",\n        \"transfer_reference\": \"550e8400-e29b-41d4-a716-446655440000\",\n        \"created_at\": \"2024-01-01T00:00:00.000000Z\"\n      },\n      {\n        \"id\": 2,\n        \"type\": \"credit\",\n        \"amount\": \"250.00\",\n        \"balance_after\": \"1250.00\",\n        \"transfer_reference\": \"550e8400-e29b-41d4-a716-446655440000\",\n        \"created_at\": \"2024-01-01T00:00:00.000000Z\"\n      }\n    ],\n    \"created_at\": \"2024-01-01T00:00:00.000000Z\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Transfer Money — Insufficient Balance (422)",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{base_url}}/api/transfers",
+              "host": ["{{base_url}}"],
+              "path": ["api", "transfers"]
+            },
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"from_account_id\": 1,\n  \"to_account_id\": 2,\n  \"amount\": 9999999.00,\n  \"currency\": \"USD\",\n  \"idempotency_key\": \"txn-unique-key-002\"\n}",
+              "options": { "raw": { "language": "json" } }
+            }
+          },
+          "response": [
+            {
+              "name": "422 Insufficient Balance",
+              "status": "Unprocessable Entity",
+              "code": 422,
+              "body": "{\n  \"message\": \"Insufficient balance. Available: 750, Requested: 9999999\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Transfer Money — Same Account (422)",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{base_url}}/api/transfers",
+              "host": ["{{base_url}}"],
+              "path": ["api", "transfers"]
+            },
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"from_account_id\": 1,\n  \"to_account_id\": 1,\n  \"amount\": 100.00,\n  \"currency\": \"USD\",\n  \"idempotency_key\": \"txn-unique-key-003\"\n}",
+              "options": { "raw": { "language": "json" } }
+            }
+          },
+          "response": [
+            {
+              "name": "422 Same Account",
+              "status": "Unprocessable Entity",
+              "code": 422,
+              "body": "{\n  \"message\": \"The to account id field and from account id must be different.\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Transfer Money — Idempotent Replay (200)",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{base_url}}/api/transfers",
+              "host": ["{{base_url}}"],
+              "path": ["api", "transfers"]
+            },
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"from_account_id\": 1,\n  \"to_account_id\": 2,\n  \"amount\": 250.00,\n  \"currency\": \"USD\",\n  \"idempotency_key\": \"txn-unique-key-001\"\n}",
+              "options": { "raw": { "language": "json" } }
+            }
+          },
+          "response": [
+            {
+              "name": "200 Idempotent Replay",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"data\": {\n    \"reference\": \"550e8400-e29b-41d4-a716-446655440000\",\n    \"status\": \"completed\",\n    \"...\": \"same as original response — no duplicate transfer created\"\n  }\n}"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
